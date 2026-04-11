@@ -34,22 +34,31 @@ except Exception as e:  # pragma: no cover
     raise ImportError(
         "openenv is required for the web interface. Install dependencies with '\n    uv sync\n'"
     ) from e
+from .test_env_environment import PerishableInventoryEnvironment
+# Import models and environment
+import sys
+import os
+parent_dir = os.path.abspath(os.path.join(os.path.dirname(__file__), ".."))
 
-try:
-    from ..models import TestAction, TestObservation
-    from .test_env_environment import TestEnvironment
-except ModuleNotFoundError:
-    from models import TestAction, TestObservation
-    from server.test_env_environment import TestEnvironment
+# Add it to sys.path
+sys.path.append(parent_dir)
+from models import PerishableAction,PerishableObservation
+# Wrapper to ensure proper initialization
+class PerishableEnvironmentWrapper(PerishableInventoryEnvironment):
+    """Wrapper that ensures proper initialization with default task."""
+    
+    def __init__(self):
+        """Initialize with default easy_task."""
+        super().__init__(task_name="easy_task", seed=None)
 
 
-# Create the app with web interface and README integration
+# Create the app - pass the wrapper class
 app = create_app(
-    TestEnvironment,
-    TestAction,
-    TestObservation,
-    env_name="test_env",
-    max_concurrent_envs=1,  # increase this number to allow more concurrent WebSocket sessions
+    PerishableEnvironmentWrapper,  # Pass the wrapper class
+    PerishableAction,
+    PerishableObservation,
+    env_name="perishable_inventory",
+    max_concurrent_envs=1,
 )
 
 

@@ -1,0 +1,415 @@
+{
+  "tasks": {
+    "easy_task": {
+      "description": "8 perishable vegetables with varying shelf life, turnover rates, and margins",
+      "difficulty": "easy",
+      "config": {
+        "store": {
+          "episode_days": 45
+        },
+        "logistics": {
+          "delivery_days": [2, 2],
+          "supplier_noise": 0.0
+        },
+        "products": [
+          {
+            "name": "tomatoes",
+            "shelf_life": 4,
+            "buy_price": 18.0,
+            "sell_price": 25.0,
+            "max_order": 60,
+            "base_demand": 38.0,
+            "initial_inventory": 120
+          },
+          {
+            "name": "onions",
+            "shelf_life": 15,
+            "buy_price": 22.0,
+            "sell_price": 30.0,
+            "max_order": 50,
+            "base_demand": 31.0,
+            "initial_inventory": 150
+          },
+          {
+            "name": "potatoes",
+            "shelf_life": 20,
+            "buy_price": 10.0,
+            "sell_price": 14.0,
+            "max_order": 70,
+            "base_demand": 42.0,
+            "initial_inventory": 160
+          },
+          {
+            "name": "cucumber",
+            "shelf_life": 8,
+            "buy_price": 12.0,
+            "sell_price": 18.0,
+            "max_order": 35,
+            "base_demand": 22.0,
+            "initial_inventory": 90
+          },
+          {
+            "name": "bell_peppers",
+            "shelf_life": 10,
+            "buy_price": 35.0,
+            "sell_price": 55.0,
+            "max_order": 25,
+            "base_demand": 15.0,
+            "initial_inventory": 60
+          },
+          {
+            "name": "garlic",
+            "shelf_life": 60,
+            "buy_price": 80.0,
+            "sell_price": 120.0,
+            "max_order": 20,
+            "base_demand": 11.0,
+            "initial_inventory": 40
+          },
+          {
+            "name": "ginger",
+            "shelf_life": 30,
+            "buy_price": 60.0,
+            "sell_price": 90.0,
+            "max_order": 15,
+            "base_demand": 8.0,
+            "initial_inventory": 30
+          },
+          {
+            "name": "carrots",
+            "shelf_life": 25,
+            "buy_price": 28.0,
+            "sell_price": 40.0,
+            "max_order": 30,
+            "base_demand": 22.0,
+            "initial_inventory": 75
+          }
+        ],
+        "demand": {
+          "noise": 0.15,
+          "weekend_multiplier": 1.2,
+          "festival_multiplier": 1.6,
+          "festival_days": [20, 40]
+        },
+        "reward_weights": {
+          "holding_cost_per_unit_day": 0.02,
+          "waste_multiplier": 0.75,
+          "stockout_multiplier": 1.0
+        }
+      },
+      "grader": "easy_grader",
+      "thresholds": {
+        "min_service_level": 0.85,
+        "max_waste_rate": 0.15,
+        "min_cumulative_reward": 200.0
+      }
+    },
+    "medium_task": {
+      "description": "Multiple SKUs with moderate demand variance and tighter shelf life",
+      "difficulty": "medium",
+      "config": {
+        "store": {
+          "episode_days": 80
+        },
+        "logistics": {
+          "delivery_days": [2, 3],
+          "supplier_noise": [0.02, 0.07]
+        },
+        "products": [
+          {
+            "name": "milk_pouch",
+            "shelf_life": 6,
+            "buy_price": 28.0,
+            "sell_price": 38.0,
+            "max_order": 80,
+            "base_demand": 45.0,
+            "initial_inventory": 180
+          },
+          {
+            "name": "bread",
+            "shelf_life": 4,
+            "buy_price": 24.0,
+            "sell_price": 35.0,
+            "max_order": 50,
+            "base_demand": 28.0,
+            "initial_inventory": 112
+          },
+          {
+            "name": "yogurt",
+            "shelf_life": 10,
+            "buy_price": 32.0,
+            "sell_price": 48.0,
+            "max_order": 35,
+            "base_demand": 18.0,
+            "initial_inventory": 90
+          },
+          {
+            "name": "butter_ghee",
+            "shelf_life": 180,
+            "buy_price": 65.0,
+            "sell_price": 95.0,
+            "max_order": 25,
+            "base_demand": 10.0,
+            "initial_inventory": 50
+          },
+          {
+            "name": "basmati_rice",
+            "shelf_life": 180,
+            "buy_price": 85.0,
+            "sell_price": 110.0,
+            "max_order": 40,
+            "base_demand": 20.0,
+            "initial_inventory": 80
+          },
+          {
+            "name": "wheat_flour",
+            "shelf_life": 90,
+            "buy_price": 180.0,
+            "sell_price": 215.0,
+            "max_order": 25,
+            "base_demand": 15.0,
+            "initial_inventory": 60
+          },
+          {
+            "name": "sugar",
+            "shelf_life": 365,
+            "buy_price": 45.0,
+            "sell_price": 55.0,
+            "max_order": 35,
+            "base_demand": 20.0,
+            "initial_inventory": 70
+          },
+          {
+            "name": "tea_powder",
+            "shelf_life": 365,
+            "buy_price": 22.0,
+            "sell_price": 32.0,
+            "max_order": 60,
+            "base_demand": 35.0,
+            "initial_inventory": 140
+          },
+          {
+            "name": "coffee_powder",
+            "shelf_life": 365,
+            "buy_price": 75.0,
+            "sell_price": 110.0,
+            "max_order": 25,
+            "base_demand": 10.0,
+            "initial_inventory": 48
+          },
+          {
+            "name": "salt",
+            "shelf_life": 365,
+            "buy_price": 18.0,
+            "sell_price": 25.0,
+            "max_order": 40,
+            "base_demand": 22.0,
+            "initial_inventory": 100
+          },
+          {
+            "name": "tomatoes",
+            "shelf_life": 5,
+            "buy_price": 18.0,
+            "sell_price": 25.0,
+            "max_order": 50,
+            "base_demand": 31.0,
+            "initial_inventory": 85
+          },
+          {
+            "name": "onions",
+            "shelf_life": 15,
+            "buy_price": 22.0,
+            "sell_price": 30.0,
+            "max_order": 40,
+            "base_demand": 25.0,
+            "initial_inventory": 110
+          }
+        ],
+        "demand": {
+          "noise": 0.35,
+          "weekend_multiplier": 1.45,
+          "festival_multiplier": 2.2,
+          "festival_days": [20, 45, 70, 80]
+        },
+        "reward_weights": {
+          "holding_cost_per_unit_day": 0.07,
+          "waste_multiplier": 1.0,
+          "stockout_multiplier": 1.2
+        }
+      },
+      "grader": "medium_grader",
+      "thresholds": {
+        "min_service_level": 0.80,
+        "max_waste_rate": 0.20,
+        "min_cumulative_reward": 1000.0
+      }
+    },
+    "hard_task": {
+      "description": "Complex multi-SKU with high demand variance, short shelf life, and delayed restocking",
+      "difficulty": "hard",
+      "config": {
+        "store": {
+          "episode_days": 120
+        },
+        "logistics": {
+          "delivery_days": [3, 5],
+          "supplier_noise": [0.10, 0.20]
+        },
+        "products": [
+          {
+            "name": "leafy_greens",
+            "shelf_life": 1,
+            "buy_price": 8.0,
+            "sell_price": 18.0,
+            "max_order": 40,
+            "base_demand": 18.0,
+            "initial_inventory": 60
+          },
+          {
+            "name": "fresh_fish",
+            "shelf_life": 2,
+            "buy_price": 140.0,
+            "sell_price": 240.0,
+            "max_order": 30,
+            "base_demand": 10.0,
+            "initial_inventory": 40
+          },
+          {
+            "name": "fresh_chicken",
+            "shelf_life": 1,
+            "buy_price": 160.0,
+            "sell_price": 280.0,
+            "max_order": 20,
+            "base_demand": 8.0,
+            "initial_inventory": 32
+          },
+          {
+            "name": "berries",
+            "shelf_life": 2,
+            "buy_price": 180.0,
+            "sell_price": 280.0,
+            "max_order": 15,
+            "base_demand": 5.0,
+            "initial_inventory": 20
+          },
+          {
+            "name": "mangoes",
+            "shelf_life": 8,
+            "buy_price": 60.0,
+            "sell_price": 95.0,
+            "max_order": 25,
+            "base_demand": 18.0,
+            "initial_inventory": 60
+          },
+          {
+            "name": "bananas",
+            "shelf_life": 5,
+            "buy_price": 35.0,
+            "sell_price": 55.0,
+            "max_order": 30,
+            "base_demand": 25.0,
+            "initial_inventory": 72
+          },
+          {
+            "name": "tomatoes",
+            "shelf_life": 5,
+            "buy_price": 18.0,
+            "sell_price": 26.0,
+            "max_order": 80,
+            "base_demand": 48.0,
+            "initial_inventory": 120
+          },
+          {
+            "name": "potatoes",
+            "shelf_life": 20,
+            "buy_price": 10.0,
+            "sell_price": 14.0,
+            "max_order": 100,
+            "base_demand": 55.0,
+            "initial_inventory": 150
+          },
+          {
+            "name": "bell_peppers",
+            "shelf_life": 10,
+            "buy_price": 35.0,
+            "sell_price": 55.0,
+            "max_order": 30,
+            "base_demand": 18.0,
+            "initial_inventory": 70
+          },
+          {
+            "name": "leafy_vegetables",
+            "shelf_life": 2,
+            "buy_price": 40.0,
+            "sell_price": 70.0,
+            "max_order": 25,
+            "base_demand": 16.0,
+            "initial_inventory": 40
+          },
+          {
+            "name": "basmati_rice",
+            "shelf_life": 180,
+            "buy_price": 85.0,
+            "sell_price": 110.0,
+            "max_order": 60,
+            "base_demand": 28.0,
+            "initial_inventory": 120
+          },
+          {
+            "name": "wheat_flour",
+            "shelf_life": 90,
+            "buy_price": 180.0,
+            "sell_price": 215.0,
+            "max_order": 40,
+            "base_demand": 28.0,
+            "initial_inventory": 100
+          },
+          {
+            "name": "pasta",
+            "shelf_life": 365,
+            "buy_price": 35.0,
+            "sell_price": 55.0,
+            "max_order": 50,
+            "base_demand": 17.0,
+            "initial_inventory": 80
+          },
+          {
+            "name": "cheese",
+            "shelf_life": 20,
+            "buy_price": 120.0,
+            "sell_price": 180.0,
+            "max_order": 25,
+            "base_demand": 15.0,
+            "initial_inventory": 32
+          },
+          {
+            "name": "paneer",
+            "shelf_life": 7,
+            "buy_price": 90.0,
+            "sell_price": 140.0,
+            "max_order": 30,
+            "base_demand": 15.0,
+            "initial_inventory": 60
+          }
+        ],
+        "demand": {
+          "noise": 0.65,
+          "weekend_multiplier": 1.75,
+          "festival_multiplier": 3.0,
+          "festival_days": [30, 60, 80, 100, 120]
+        },
+        "reward_weights": {
+          "holding_cost_per_unit_day": 0.1,
+          "waste_multiplier": 1.2,
+          "stockout_multiplier": 1.5
+        }
+      },
+      "grader": "hard_grader",
+      "thresholds": {
+        "min_service_level": 0.75,
+        "max_waste_rate": 0.25,
+        "min_cumulative_reward": 2000.0
+      }
+    }
+  }
+}

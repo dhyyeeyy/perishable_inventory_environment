@@ -6,6 +6,6 @@
 
 """Test Env environment server components."""
 
-from .test_env_environment import TestEnvironment
+from .test_env_environment import PerishableInventoryEnvironment
 
-__all__ = ["TestEnvironment"]
+__all__ = ["PerishableInventoryEnvironment"]

@@ -12,11 +12,11 @@ from openenv.core import EnvClient
 from openenv.core.client_types import StepResult
 from openenv.core.env_server.types import State
 
-from .models import TestAction, TestObservation
+from .models import PerishableAction, PerishableObservation
 
 
 class TestEnv(
-    EnvClient[TestAction, TestObservation, State]
+    EnvClient[PerishableAction, PerishableObservation, State]
 ):
     """
     Client for the Test Env Environment.
@@ -44,7 +44,7 @@ class TestEnv(
         ...     client.close()
     """
 
-    def _step_payload(self, action: TestAction) -> Dict:
+    def _step_payload(self, action: PerishableAction) -> Dict:
         """
         Convert TestAction to JSON payload for step message.
 
@@ -58,7 +58,7 @@ class TestEnv(
             "message": action.message,
         }
 
-    def _parse_result(self, payload: Dict) -> StepResult[TestObservation]:
+    def _parse_result(self, payload: Dict) -> StepResult[PerishableObservation]:
         """
         Parse server response into StepResult[TestObservation].
 
@@ -69,7 +69,7 @@ class TestEnv(
             StepResult with TestObservation
         """
         obs_data = payload.get("observation", {})
-        observation = TestObservation(
+        observation = PerishableObservation(
             echoed_message=obs_data.get("echoed_message", ""),
             message_length=obs_data.get("message_length", 0),
             done=payload.get("done", False),

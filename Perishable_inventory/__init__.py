@@ -7,10 +7,10 @@
 """Test Env Environment."""
 
 from .client import TestEnv
-from .models import TestAction, TestObservation
+from .models import PerishableAction, PerishableObservation
 
 __all__ = [
-    "TestAction",
-    "TestObservation",
+    "PerishableAction",
+    "PerishableObservation",
     "TestEnv",
 ]

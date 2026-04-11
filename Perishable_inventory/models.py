@@ -5,23 +5,37 @@
 # LICENSE file in the root directory of this source tree.
 
 """
-Data models for the Test Env Environment.
-
-The test_env environment is a simple test environment that echoes back messages.
+Data models for the Perishable Inventory Environment.
 """
 
 from openenv.core.env_server.types import Action, Observation
 from pydantic import Field
 
 
-class TestAction(Action):
-    """Action for the Test Env environment - just a message to echo."""
+class PerishableAction(Action):
+    """Action for Perishable Inventory Environment - order quantities per product."""
 
-    message: str = Field(..., description="Message to echo back")
+    order_quantities: dict[str, int] = Field(
+        default_factory=dict,
+        description="Order quantities per product (product_name -> units)"
+    )
 
 
-class TestObservation(Observation):
-    """Observation from the Test Env environment - the echoed message."""
+class PerishableObservation(Observation):
+    """Observation from Perishable Inventory Environment."""
 
-    echoed_message: str = Field(default="", description="The echoed message")
-    message_length: int = Field(default=0, description="Length of the echoed message")
+    current_stock: dict[str, float] = Field(default_factory=dict)
+    avg_age: dict[str, float] = Field(default_factory=dict)
+    days_until_expiry: dict[str, int] = Field(default_factory=dict)
+    pending_deliveries: dict = Field(default_factory=dict)
+    demand_today: dict[str, float] = Field(default_factory=dict)
+    demand_forecast: dict[str, list[float]] = Field(default_factory=dict)
+    expired_today: dict[str, float] = Field(default_factory=dict)
+    current_day: int = 0
+    episode_days: int = 0
+    days_remaining: int = 0
+    done: bool = False
+    step_reward: float = 0.0
+    cumulative_reward: float = 0.0
+    step_metrics: dict = Field(default_factory=dict)
+
