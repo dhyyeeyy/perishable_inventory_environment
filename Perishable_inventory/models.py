@@ -38,4 +38,5 @@ class PerishableObservation(Observation):
     step_reward: float = 0.0
     cumulative_reward: float = 0.0
     step_metrics: dict = Field(default_factory=dict)
+    ordering_cost: float = 0.0
 

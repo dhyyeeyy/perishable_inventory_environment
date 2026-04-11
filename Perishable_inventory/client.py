@@ -46,35 +46,45 @@ class TestEnv(
 
     def _step_payload(self, action: PerishableAction) -> Dict:
         """
-        Convert TestAction to JSON payload for step message.
+        Convert PerishableAction to JSON payload for step message.
 
         Args:
-            action: TestAction instance
+            action: PerishableAction instance
 
         Returns:
             Dictionary representation suitable for JSON encoding
         """
         return {
-            "message": action.message,
+            "order_quantities": action.order_quantities,
         }
 
     def _parse_result(self, payload: Dict) -> StepResult[PerishableObservation]:
         """
-        Parse server response into StepResult[TestObservation].
+        Parse server response into StepResult[PerishableObservation].
 
         Args:
             payload: JSON response data from server
 
         Returns:
-            StepResult with TestObservation
+            StepResult with PerishableObservation
         """
         obs_data = payload.get("observation", {})
         observation = PerishableObservation(
-            echoed_message=obs_data.get("echoed_message", ""),
-            message_length=obs_data.get("message_length", 0),
-            done=payload.get("done", False),
-            reward=payload.get("reward"),
-            metadata=obs_data.get("metadata", {}),
+            current_stock=obs_data.get("current_stock", {}),
+            avg_age=obs_data.get("avg_age", {}),
+            days_until_expiry=obs_data.get("days_until_expiry", {}),
+            pending_deliveries=obs_data.get("pending_deliveries", {}),
+            demand_today=obs_data.get("demand_today", {}),
+            demand_forecast=obs_data.get("demand_forecast", {}),
+            expired_today=obs_data.get("expired_today", {}),
+            current_day=obs_data.get("current_day", 0),
+            episode_days=obs_data.get("episode_days", 0),
+            days_remaining=obs_data.get("days_remaining", 0),
+            done=obs_data.get("done", False),
+            step_reward=obs_data.get("step_reward", 0.0),
+            cumulative_reward=obs_data.get("cumulative_reward", 0.0),
+            step_metrics=obs_data.get("step_metrics", {}),
+            ordering_cost=obs_data.get("ordering_cost", 0.0),
         )
 
         return StepResult(

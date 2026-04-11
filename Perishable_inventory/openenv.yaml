@@ -1,7 +1,51 @@
 spec_version: 1
-name: test_env
+
+name: perishable_inventory_env
+description: RL environment for perishable inventory optimization with stochastic demand
+
+# --- Runtime ---
 type: space
 runtime: fastapi
-app: server.app:app
+app: Perishable_inventory.server.app:app
 port: 8000
 
+# --- Models (IMPORTANT for OpenEnv spec) ---
+environment:
+  observation_model: Perishable_inventory.models.Observation
+  action_model: Perishable_inventory.models.Action
+  state_model: Perishable_inventory.models.State
+
+# --- Tasks (REQUIRED: at least 3) ---
+tasks:
+  - name: easy
+    description: Low demand noise, low penalties, short horizon
+    config:
+      difficulty: easy
+      demand_noise: 0.15
+      episode_length: 50
+      waste_multiplier: 0.75
+      stockout_multiplier: 1.0
+    grader:
+      module: Perishable_inventory.graders.easy_grader:grade
+
+  - name: medium
+    description: Moderate demand noise and penalties
+    config:
+      difficulty: medium
+      demand_noise: 0.25
+      episode_length: 80
+      waste_multiplier: 1.0
+      stockout_multiplier: 1.2
+    grader:
+      module: Perishable_inventory.graders.medium_grader:grade
+
+  - name: hard
+    description: High uncertainty, long horizon, tighter penalties
+    config:
+      difficulty: hard
+      demand_noise: 0.65
+      episode_length: 120
+      waste_multiplier: 1.2
+      stockout_multiplier: 1.5
+    grader:
+      module: Perishable_inventory.graders.hard_grader:grade

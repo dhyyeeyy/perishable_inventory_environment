@@ -54,6 +54,11 @@ async def test_uvicorn_app():
                 return
             
             reset_obs = reset_response.json()
+            
+            # The HTTP response wraps the observation in an "observation" field
+            if "observation" in reset_obs:
+                reset_obs = reset_obs["observation"]
+            
             print(f"✓ Environment reset successfully")
             print(f"  Current day: {reset_obs.get('current_day', 0)}")
             print(f"  Episode days: {reset_obs.get('episode_days', 0)}")
@@ -100,7 +105,7 @@ async def test_uvicorn_app():
             
             # Send step request formatted as PerishableAction
             try:
-                # Action format: {"action": {object}}
+                # Action format: {"action": {"order_quantities": {...}}}
                 step_response = await client.post(
                     f"{BASE_URL}/step",
                     json={"action": {"order_quantities": action}}
@@ -111,7 +116,10 @@ async def test_uvicorn_app():
                     print(f"  Response: {step_response.text[:500]}")
                     break
                 
-                obs = step_response.json()
+                response_data = step_response.json()
+                
+                # The HTTP response wraps the observation in an "observation" field
+                obs = response_data.get("observation", {}) if "observation" in response_data else response_data
                 
                 # Extract rewards
                 step_reward = obs.get("step_reward", 0.0)
@@ -130,6 +138,11 @@ async def test_uvicorn_app():
                     print(f"    Holding Cost:     -{metrics.get('holding_cost', 0.0):10.4f}")
                     print(f"    Waste Cost:       -{metrics.get('waste_cost', 0.0):10.4f}")
                     print(f"    Stockout Penalty: -{metrics.get('stockout_penalty', 0.0):10.4f}")
+                    print(f"    Ordering Cost:    -{metrics.get('ordering_cost', 0.0):10.4f}")
+                
+                # Also display ordering cost if available directly in observation
+                if "ordering_cost" in obs:
+                    print(f"    Ordering Cost (obs): {obs.get('ordering_cost', 0.0):10.4f}")
                 
                 # Display inventory summary
                 total_stock = sum(obs.get("current_stock", {}).values())
@@ -186,6 +199,7 @@ async def test_uvicorn_app():
             print(f"  Total Waste Cost: {cumulative_metrics.get('total_waste_cost', 0.0):+10.4f}")
             print(f"  Total Stockout Penalty: {cumulative_metrics.get('total_stockout_penalty', 0.0):+10.4f}")
             print(f"  Total Holding Cost: {cumulative_metrics.get('total_holding_cost', 0.0):+10.4f}")
+            print(f"  Total Ordering Cost: {cumulative_metrics.get('total_ordering_cost', 0.0):+10.4f}")
         except Exception as e:
             print(f"✗ Failed to get state: {e}")
         
