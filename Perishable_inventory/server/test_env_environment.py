@@ -343,7 +343,7 @@ class PerishableInventoryEnvironment(Environment):
             qty = min(qty, float(p["max_order"]))
             
             # Calculate ordering cost (75% of purchase cost)
-            ordering_cost = 0.75 * p["buy_price"] * qty
+            ordering_cost = 0.35 * p["buy_price"] * qty
             step_ordering_cost += ordering_cost
             
             noise = self._rng.uniform(*self.supplier_noise_range)
