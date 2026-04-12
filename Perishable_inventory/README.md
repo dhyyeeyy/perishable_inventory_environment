@@ -1,63 +1,337 @@
 ---
-title: Test Env Environment Server
-emoji: 🏆
-colorFrom: purple
-colorTo: pink
+title: Perishable Inventory Management Environment
+emoji: 1
+colorFrom: green
+colorTo: orange
 sdk: docker
 pinned: false
 app_port: 8000
 base_path: /web
 tags:
   - openenv
+  - reinforcement-learning
+  - inventory-management
+  - supply-chain
 ---
 
-# Test Env Environment
+# Perishable Inventory Management Environment
 
-A simple test environment that echoes back messages. Perfect for testing the env APIs as well as demonstrating environment usage patterns.
+A reinforcement learning environment for managing perishable inventory in retail settings, built with OpenEnv framework.
+
+## Overview
+
+This environment simulates the challenges of managing perishable goods inventory, where agents must balance competing objectives:
+- **Maximize revenue** by meeting customer demand
+- **Minimize stockouts** (lost sales with high penalties)
+- **Minimize waste** (expired inventory with full cost loss)
+- **Minimize holding costs** (storage costs that increase with age)
+- **Optimize ordering costs** (transaction costs for placing orders)
+
+## Features
+
+### Core Simulation
+- **Multi-product inventory management** with different shelf lives and demand patterns
+- **Perishable goods** with expiration tracking and FIFO rotation
+- **Demand forecasting** with 3-day look-ahead predictions
+- **Supply chain delays** with configurable delivery windows
+- **Festival effects** and seasonal demand variations
+- **Real-time metrics** tracking revenue, costs, and service levels
+
+### Task Difficulty Levels
+- **Easy Task**: Stable demand, longer shelf lives, generous margins
+- **Medium Task**: Variable demand, moderate shelf lives, tighter margins  
+- **Hard Task**: High demand volatility, short shelf lives, thin margins
+
+### Evaluation Metrics
+- **Service Level**: Percentage of demand satisfied (target >85%)
+- **Waste Rate**: Percentage of inventory expired (target <15%)
+- **Cumulative Reward**: Total profit after all costs and penalties
 
 ## Quick Start
 
-The simplest way to use the Test Env environment is through the `TestEnv` class:
+### Prerequisites
+- Python 3.8+
+- Docker (for containerized deployment)
+- OpenAI-compatible API access
 
-```python
-from test_env import TestAction, TestEnv
+### Setup
 
-try:
-    # Create environment from Docker image
-    test_envenv = TestEnv.from_docker_image("test_env-env:latest")
-
-    # Reset
-    result = test_envenv.reset()
-    print(f"Reset: {result.observation.echoed_message}")
-
-    # Send multiple messages
-    messages = ["Hello, World!", "Testing echo", "Final message"]
-
-    for msg in messages:
-        result = test_envenv.step(TestAction(message=msg))
-        print(f"Sent: '{msg}'")
-        print(f"  → Echoed: '{result.observation.echoed_message}'")
-        print(f"  → Length: {result.observation.message_length}")
-        print(f"  → Reward: {result.reward}")
-
-finally:
-    # Always clean up
-    test_envenv.close()
+1. **Clone the repository**:
+```bash
+git clone https://github.com/dhyyeeyy/perishable_inventory_environment.git
+cd perishable_inventory_environment
 ```
 
-That's it! The `TestEnv.from_docker_image()` method handles:
-- Starting the Docker container
-- Waiting for the server to be ready
-- Connecting to the environment
-- Container cleanup when you call `close()`
+2. **Install dependencies**:
+```bash
+cd Perishable_inventory
+pip install -e .
+```
 
-## Building the Docker Image
+3. **Set up environment variables**:
+```bash
+# Required for LLM inference
+export HF_TOKEN="your-huggingface-token"
+export API_KEY="your-openai-api-key"
+export API_BASE_URL="https://openrouter.ai/api/v1"
+export MODEL_NAME="meta-llama/Llama-3.3-70B-Instruct"
 
-Before using the environment, you need to build the Docker image:
+# Required for task specification
+export PERISHABLE_INVENTORY_TASK="easy_task"  # or "medium_task", "hard_task"
+
+# Optional for Docker deployment
+export IMAGE_NAME="perishable-inventory-env:latest"
+```
+
+## Usage
+
+### Running the Environment Server
+
+1. **Start the FastAPI server**:
+```bash
+cd Perishable_inventory/server
+uvicorn app:app --host 0.0.0.0 --port 8000
+```
+
+2. **Or run with Docker**:
+```bash
+docker build -t perishable-inventory-env:latest -f server/Dockerfile .
+docker run -p 8000:8000 perishable-inventory-env:latest
+```
+
+### Running Inference
+
+1. **With LLM agent**:
+```bash
+cd perishable_inventory_environment
+python inference.py
+```
+
+2. **With heuristic testing**:
+```bash
+python test_grading.py
+```
+
+### Environment Variables for Inference
+
+| Variable | Required | Default | Description |
+|----------|-----------|---------|-------------|
+| `HF_TOKEN` | Yes | - | Hugging Face API token |
+| `API_KEY` | Yes | - | OpenAI/OpenRouter API key |
+| `API_BASE_URL` | No | `https://openrouter.ai/api/v1` | API base URL |
+| `MODEL_NAME` | No | `meta-llama/Llama-3.3-70B-Instruct` | LLM model name |
+| `PERISHABLE_INVENTORY_TASK` | Yes | - | Task difficulty (`easy_task`, `medium_task`, `hard_task`) |
+| `IMAGE_NAME` | No | - | Docker image name (for containerized deployment) |
+
+## Project Structure
+
+```
+perishable_inventory_environment/
+|-- inference.py              # LLM agent implementation
+|--Perishable_inventory/
+    |-- server/
+    |   |-- app.py                 # FastAPI server implementation
+    |   |-- test_env_environment.py # Core environment logic
+    |   |-- grader/
+    |   |   |-- config_taks.json  # Task configurations
+    |   |   `-- graders.py     # Evaluation logic
+    |   `-- Dockerfile             # Container configuration
+    |-- client.py                 # HTTP client for environment interaction
+    |-- models.py                 # Data models (PerishableAction, PerishableObservation)
+    |-- openenv.yaml              # OpenEnv configuration
+    |-- pyproject.toml            # Package configuration
+    `-- requirements.txt           # Python dependencies
+
+
+
+## API Reference
+
+### Environment Actions
+
+**PerishableAction**: Dictionary mapping product names to order quantities
+```python
+action = {
+    "tomatoes": 25,
+    "onions": 15,
+    "milk_pouch": 30
+}
+```
+
+### Environment Observations
+
+**PerishableObservation**: Complete state information
+```python
+observation = {
+    "current_stock": {"tomatoes": 45.2, "onions": 23.1},
+    "avg_age": {"tomatoes": 1.2, "onions": 0.8},
+    "days_until_expiry": {"tomatoes": 3, "onions": 5},
+    "pending_deliveries": {"qty": {"tomatoes": 20}, "eta_days": {"tomatoes": 2}},
+    "demand_today": {"tomatoes": 12.5, "onions": 8.3},
+    "demand_forecast": {"tomatoes": [10.2, 11.5, 12.8], "onions": [7.1, 8.2, 9.0]},
+    "current_day": 15,
+    "episode_days": 30,
+    "days_remaining": 15,
+    "done": False,
+    "step_reward": 245.67,
+    "cumulative_reward": 3256.78,
+    "step_metrics": {
+        "revenue": 856.32,
+        "stockout_penalty": 0.0,
+        "waste_cost": 45.23,
+        "holding_cost": 67.89,
+        "ordering_cost": 12.50
+    }
+}
+```
+
+### Reward Calculation
+
+```python
+reward = revenue 
+         - stockout_penalty    # Highest cost: lost margin on missed sales
+         - waste_cost         # Full buy price for expired units
+         - holding_cost       # Increases with inventory age
+         - ordering_cost       # 15% of purchase price per unit ordered
+```
+
+## Examples
+
+### Basic Agent Example
+
+```python
+import asyncio
+from Perishable_inventory.client import TestEnv
+from Perishable_inventory.models import PerishableAction
+
+async def simple_agent():
+    env = TestEnv("http://localhost:8000")
+    
+    # Reset environment
+    result = await env.reset(task_name="easy_task")
+    obs = result.observation
+    
+    # Run episode
+    for day in range(obs.episode_days):
+        # Simple heuristic: order if stock < 2 days demand
+        orders = {}
+        for product, stock in obs.current_stock.items():
+            avg_demand = sum(obs.demand_forecast[product]) / 3
+            if stock < avg_demand * 2:
+                orders[product] = int(avg_demand * 3)
+            else:
+                orders[product] = 0
+        
+        action = PerishableAction(order_quantities=orders)
+        result = await env.step(action)
+        obs = result.observation
+        
+        print(f"Day {day}: Reward {obs.step_reward:.2f}")
+
+if __name__ == "__main__":
+    asyncio.run(simple_agent())
+```
+
+### LLM Agent Integration
+
+```python
+# Set environment variables
+os.environ["PERISHABLE_INVENTORY_TASK"] = "medium_task"
+os.environ["API_KEY"] = "your-api-key"
+
+# Run inference
+python inference.py
+```
+
+## Configuration
+
+### Task Configuration
+
+Tasks are configured in `server/grader/config_taks.json`:
+
+```json
+{
+  "easy_task": {
+    "episode_days": 30,
+    "products": [...],
+    "demand": {"noise": 0.1},
+    "reward_weights": {
+      "stockout_multiplier": 2.0,
+      "waste_multiplier": 1.0,
+      "holding_cost_per_day": 0.01
+    },
+    "grading": {
+      "min_service_level": 0.85,
+      "max_waste_rate": 0.15,
+      "min_cumulative_reward": 200.0
+    }
+  }
+}
+```
+
+### Product Configuration
+
+Each product has configurable properties:
+- `buy_price`: Purchase cost per unit
+- `sell_price`: Selling price per unit  
+- `shelf_life`: Days before expiration
+- `initial_inventory`: Starting stock level
+- `max_order`: Maximum order quantity per day
+
+## Development
+
+### Adding New Products
+
+1. Update product configuration in `config_taks.json`
+2. Adjust demand parameters and shelf lives
+3. Test with different difficulty levels
+
+### Modifying Difficulty
+
+1. Adjust `demand_noise` for volatility
+2. Modify `shelf_life` for perishability
+3. Tune `reward_weights` for cost emphasis
+4. Update grading thresholds accordingly
+
+### Testing
 
 ```bash
-# From project root
-docker build -t test_env-env:latest -f server/Dockerfile .
+# Test server functionality
+python test_uvicorn_app.py
+
+# Test grading system
+python test_grading.py
+
+# Test with different tasks
+PERISHABLE_INVENTORY_TASK="hard_task" python inference.py
+```
+
+## Performance Optimization
+
+### Environment Tuning
+- **Delivery windows**: Adjust `delivery_days_range` for supply chain realism
+- **Demand patterns**: Configure `festival_days` for seasonal effects
+- **Cost parameters**: Fine-tune multipliers for business impact
+
+### Agent Optimization
+- **Prompt engineering**: System prompts in `inference.py` for LLM guidance
+- **Temperature settings**: Lower values (0.1) for consistent behavior
+- **History tracking**: Use 7-day patterns for trend recognition
+
+## Troubleshooting
+
+### Common Issues
+
+1. **Connection errors**: Ensure server is running on port 8000
+2. **API failures**: Check environment variables and API keys
+3. **Docker build failures**: Verify build context and dependencies
+4. **Poor performance**: Adjust temperature and prompt engineering
+
+### Debug Mode
+
+Enable debug output by setting environment variables:
+```bash
+export DEBUG=1
+python inference.py
 ```
 
 ## Deploying to Hugging Face Spaces
@@ -88,25 +362,6 @@ The `openenv push` command will:
 - `--base-image`, `-b`: Base Docker image to use (overrides Dockerfile FROM)
 - `--private`: Deploy the space as private (default: public)
 
-### Examples
-
-```bash
-# Push to your personal namespace (defaults to username/env-name from openenv.yaml)
-openenv push
-
-# Push to a specific repository
-openenv push --repo-id my-org/my-env
-
-# Push with a custom base image
-openenv push --base-image ghcr.io/meta-pytorch/openenv-base:latest
-
-# Push as a private space
-openenv push --private
-
-# Combine options
-openenv push --repo-id my-org/my-env --base-image custom-base:latest --private
-```
-
 After deployment, your space will be available at:
 `https://huggingface.co/spaces/<repo-id>`
 
@@ -116,140 +371,18 @@ The deployed space includes:
 - **Health Check** at `/health` - Container health monitoring
 - **WebSocket** at `/ws` - Persistent session endpoint for low-latency interactions
 
-## Environment Details
+## Contributing
 
-### Action
-**TestAction**: Contains a single field
-- `message` (str) - The message to echo back
+1. Fork the repository
+2. Create feature branch
+3. Add tests for new functionality
+4. Ensure all existing tests pass
+5. Submit pull request with clear description
 
-### Observation
-**TestObservation**: Contains the echo response and metadata
-- `echoed_message` (str) - The message echoed back
-- `message_length` (int) - Length of the message
-- `reward` (float) - Reward based on message length (length × 0.1)
-- `done` (bool) - Always False for echo environment
-- `metadata` (dict) - Additional info like step count
+## License
 
-### Reward
-The reward is calculated as: `message_length × 0.1`
-- "Hi" → reward: 0.2
-- "Hello, World!" → reward: 1.3
-- Empty message → reward: 0.0
+This project is licensed under the MIT License - see LICENSE file for details.
 
-## Advanced Usage
+## Acknowledgments
 
-### Connecting to an Existing Server
-
-If you already have a Test Env environment server running, you can connect directly:
-
-```python
-from test_env import TestEnv
-
-# Connect to existing server
-test_envenv = TestEnv(base_url="<ENV_HTTP_URL_HERE>")
-
-# Use as normal
-result = test_envenv.reset()
-result = test_envenv.step(TestAction(message="Hello!"))
-```
-
-Note: When connecting to an existing server, `test_envenv.close()` will NOT stop the server.
-
-### Using the Context Manager
-
-The client supports context manager usage for automatic connection management:
-
-```python
-from test_env import TestAction, TestEnv
-
-# Connect with context manager (auto-connects and closes)
-with TestEnv(base_url="http://localhost:8000") as env:
-    result = env.reset()
-    print(f"Reset: {result.observation.echoed_message}")
-    # Multiple steps with low latency
-    for msg in ["Hello", "World", "!"]:
-        result = env.step(TestAction(message=msg))
-        print(f"Echoed: {result.observation.echoed_message}")
-```
-
-The client uses WebSocket connections for:
-- **Lower latency**: No HTTP connection overhead per request
-- **Persistent session**: Server maintains your environment state
-- **Efficient for episodes**: Better for many sequential steps
-
-### Concurrent WebSocket Sessions
-
-The server supports multiple concurrent WebSocket connections. To enable this,
-modify `server/app.py` to use factory mode:
-
-```python
-# In server/app.py - use factory mode for concurrent sessions
-app = create_app(
-    TestEnvironment,  # Pass class, not instance
-    TestAction,
-    TestObservation,
-    max_concurrent_envs=4,  # Allow 4 concurrent sessions
-)
-```
-
-Then multiple clients can connect simultaneously:
-
-```python
-from test_env import TestAction, TestEnv
-from concurrent.futures import ThreadPoolExecutor
-
-def run_episode(client_id: int):
-    with TestEnv(base_url="http://localhost:8000") as env:
-        result = env.reset()
-        for i in range(10):
-            result = env.step(TestAction(message=f"Client {client_id}, step {i}"))
-        return client_id, result.observation.message_length
-
-# Run 4 episodes concurrently
-with ThreadPoolExecutor(max_workers=4) as executor:
-    results = list(executor.map(run_episode, range(4)))
-```
-
-## Development & Testing
-
-### Direct Environment Testing
-
-Test the environment logic directly without starting the HTTP server:
-
-```bash
-# From the server directory
-python3 server/test_env_environment.py
-```
-
-This verifies that:
-- Environment resets correctly
-- Step executes actions properly
-- State tracking works
-- Rewards are calculated correctly
-
-### Running Locally
-
-Run the server locally for development:
-
-```bash
-uvicorn server.app:app --reload
-```
-
-## Project Structure
-
-```
-test_env/
-├── .dockerignore         # Docker build exclusions
-├── __init__.py            # Module exports
-├── README.md              # This file
-├── openenv.yaml           # OpenEnv manifest
-├── pyproject.toml         # Project metadata and dependencies
-├── uv.lock                # Locked dependencies (generated)
-├── client.py              # TestEnv client
-├── models.py              # Action and Observation models
-└── server/
-    ├── __init__.py        # Server module exports
-    ├── test_env_environment.py  # Core environment logic
-    ├── app.py             # FastAPI application (HTTP + WebSocket endpoints)
-    └── Dockerfile         # Container image definition
-```
+Built with OpenEnv framework for reinforcement learning environments.

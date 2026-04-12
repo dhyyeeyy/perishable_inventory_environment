@@ -109,7 +109,7 @@
       "difficulty": "medium",
       "config": {
         "store": {
-          "episode_days": 80
+          "episode_days": 60
         },
         "logistics": {
           "delivery_days": [2, 3],
@@ -249,7 +249,7 @@
       "difficulty": "hard",
       "config": {
         "store": {
-          "episode_days": 120
+          "episode_days": 80
         },
         "logistics": {
           "delivery_days": [3, 5],
