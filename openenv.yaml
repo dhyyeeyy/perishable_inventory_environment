@@ -3,4 +3,5 @@ name: perishable_inventory_env
 type: space
 runtime: fastapi
 app: server.app:app
+entrypoint: server.app:main
 port: 8000
