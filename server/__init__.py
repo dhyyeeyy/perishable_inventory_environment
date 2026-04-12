@@ -5,7 +5,8 @@
 # LICENSE file in the root directory of this source tree.
 
 """Test Env environment server components."""
-
+"""Server module for perishable inventory environment."""
+from .app import app
 from .test_env_environment import PerishableInventoryEnvironment
 
-__all__ = ["PerishableInventoryEnvironment"]
+__all__ = ["PerishableInventoryEnvironment", "app"]
