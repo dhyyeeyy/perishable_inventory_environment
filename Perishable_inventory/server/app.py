@@ -1,93 +1,158 @@
-# Copyright (c) Meta Platforms, Inc. and affiliates.
-# All rights reserved.
-#
-# This source code is licensed under the BSD-style license found in the
-# LICENSE file in the root directory of this source tree.
-
 """
-FastAPI application for the Test Env Environment.
-
-This module creates an HTTP server that exposes the TestEnvironment
-over HTTP and WebSocket endpoints, compatible with EnvClient.
+app.py — Minimal FastAPI server for Perishable Inventory Environment
+====================================================================
+Bypasses create_app() which resets state between requests.
+Maintains a single environment instance as module-level singleton.
 
 Endpoints:
-    - POST /reset: Reset the environment
-    - POST /step: Execute an action
-    - GET /state: Get current environment state
-    - GET /schema: Get action/observation schemas
-    - WS /ws: WebSocket endpoint for persistent sessions
+    GET  /health  — liveness check
+    POST /reset   — reset episode (accepts optional task_name, seed)
+    POST /step    — take one action
+    GET  /state   — full environment state
+    GET  /schema  — action/observation JSON schemas
 
 Usage:
-    # Development (with auto-reload):
-    uvicorn server.app:app --reload --host 0.0.0.0 --port 8000
-
-    # Production:
-    uvicorn server.app:app --host 0.0.0.0 --port 8000 --workers 4
-
-    # Or run directly:
-    python -m server.app
+    uvicorn server.app:app --host 0.0.0.0 --port 8000
+    uvicorn server.app:app --host 0.0.0.0 --port 8000 --reload  (dev)
 """
 
-try:
-    from openenv.core.env_server.http_server import create_app
-except Exception as e:  # pragma: no cover
-    raise ImportError(
-        "openenv is required for the web interface. Install dependencies with '\n    uv sync\n'"
-    ) from e
-from .test_env_environment import PerishableInventoryEnvironment
-# Import models and environment
-import sys
+from __future__ import annotations
+
 import os
+import sys
+from typing import Any
+
+from fastapi import FastAPI, HTTPException
+from fastapi.middleware.cors import CORSMiddleware
+from pydantic import BaseModel
+
+# ── Import path setup ────────────────────────────────────────────────────────
 parent_dir = os.path.abspath(os.path.join(os.path.dirname(__file__), ".."))
-
-# Add it to sys.path
 sys.path.append(parent_dir)
-from models import PerishableAction,PerishableObservation
-# Wrapper to ensure proper initialization
-class PerishableEnvironmentWrapper(PerishableInventoryEnvironment):
-    """Wrapper that ensures proper initialization with default task."""
-    
-    def __init__(self):
-        """Initialize with default easy_task."""
-        super().__init__(task_name="easy_task", seed=None)
 
+from models import PerishableAction, PerishableObservation
+from server.test_env_environment import PerishableInventoryEnvironment
 
-# Create the app - pass the wrapper class
-app = create_app(
-    PerishableEnvironmentWrapper,  # Pass the wrapper class
-    PerishableAction,
-    PerishableObservation,
-    env_name="perishable_inventory",
-    max_concurrent_envs=1,
+# ── Singleton environment instance ───────────────────────────────────────────
+# Created once at import time — persists across all requests
+_env = PerishableInventoryEnvironment(task_name="easy_task", seed=None)
+
+# ── FastAPI app ───────────────────────────────────────────────────────────────
+app = FastAPI(
+    title="Perishable Inventory Environment",
+    description="OpenEnv-compatible RL environment for perishable goods inventory management",
+    version="1.0.0",
+)
+
+app.add_middleware(
+    CORSMiddleware,
+    allow_origins=["*"],
+    allow_methods=["*"],
+    allow_headers=["*"],
 )
 
 
+# ── Request/Response models ───────────────────────────────────────────────────
+
+class ResetRequest(BaseModel):
+    task_name: str | None = None
+    seed: int | None = None
+
+
+class StepRequest(BaseModel):
+    action: PerishableAction
+
+
+class HealthResponse(BaseModel):
+    status: str
+    task_name: str
+    current_day: int
+    episode_days: int
+    done: bool
+
+
+# ── Endpoints ─────────────────────────────────────────────────────────────────
+
+@app.get("/health", response_model=HealthResponse)
+def health():
+    """Liveness check — always returns 200 if server is up."""
+    return HealthResponse(
+        status="healthy",
+        task_name=_env.task_name,
+        current_day=_env._current_day,
+        episode_days=_env.episode_days,
+        done=_env._done,
+    )
+
+
+@app.post("/reset")
+def reset(request: ResetRequest = ResetRequest()):
+    """
+    Reset the environment for a new episode.
+
+    Body (all optional):
+        task_name: "easy_task" | "medium_task" | "hard_task"
+        seed: integer for reproducibility
+    """
+    try:
+        obs: PerishableObservation = _env.reset(
+            task_name=request.task_name,
+            seed=request.seed,
+        )
+        return {"observation": obs.model_dump()}
+    except Exception as e:
+        raise HTTPException(status_code=500, detail=str(e))
+
+
+@app.post("/step")
+def step(request: StepRequest):
+    """
+    Take one step in the environment.
+
+    Body:
+        action: { "order_quantities": { "product_name": quantity, ... } }
+    """
+    try:
+        obs: PerishableObservation = _env.step(request.action)
+        return {"observation": obs.model_dump()}
+    except RuntimeError as e:
+        raise HTTPException(status_code=400, detail=str(e))
+    except Exception as e:
+        raise HTTPException(status_code=500, detail=str(e))
+
+
+@app.get("/state")
+def state():
+    """
+    Get the full current environment state.
+    Includes inventory, pending deliveries, cumulative metrics, performance.
+    """
+    try:
+        return _env.state
+    except Exception as e:
+        raise HTTPException(status_code=500, detail=str(e))
+
+
+@app.get("/schema")
+def schema():
+    """Return JSON schemas for action and observation types."""
+    return {
+        "action": PerishableAction.model_json_schema(),
+        "observation": PerishableObservation.model_json_schema(),
+    }
+
+
+# ── Entry point ───────────────────────────────────────────────────────────────
+
 def main(host: str = "0.0.0.0", port: int = 8000):
-    """
-    Entry point for direct execution via uv run or python -m.
-
-    This function enables running the server without Docker:
-        uv run --project . server
-        uv run --project . server --port 8001
-        python -m test_env.server.app
-
-    Args:
-        host: Host address to bind to (default: "0.0.0.0")
-        port: Port number to listen on (default: 8000)
-
-    For production deployments, consider using uvicorn directly with
-    multiple workers:
-        uvicorn test_env.server.app:app --workers 4
-    """
     import uvicorn
-
-    uvicorn.run(app, host=host, port=port)
+    uvicorn.run("server.app:app", host=host, port=port, reload=False)
 
 
 if __name__ == "__main__":
     import argparse
-
     parser = argparse.ArgumentParser()
+    parser.add_argument("--host", type=str, default="0.0.0.0")
     parser.add_argument("--port", type=int, default=8000)
     args = parser.parse_args()
-    main(port=args.port)
+    main(host=args.host, port=args.port)

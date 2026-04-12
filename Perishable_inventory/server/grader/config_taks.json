@@ -5,7 +5,7 @@
       "difficulty": "easy",
       "config": {
         "store": {
-          "episode_days": 45
+          "episode_days": 40
         },
         "logistics": {
           "delivery_days": [2, 2],
@@ -93,15 +93,15 @@
         },
         "reward_weights": {
           "holding_cost_per_unit_day": 0.02,
-          "waste_multiplier": 0.75,
+          "waste_multiplier": 0.8,
           "stockout_multiplier": 1.0
         }
       },
       "grader": "easy_grader",
       "thresholds": {
-        "min_service_level": 0.85,
-        "max_waste_rate": 0.15,
-        "min_cumulative_reward": 200.0
+        "min_service_level": 0.80,
+        "max_waste_rate": 0.25,
+        "min_cumulative_reward": 1000
       }
     },
     "medium_task": {
@@ -226,20 +226,20 @@
           }
         ],
         "demand": {
-          "noise": 0.35,
+          "noise": 0.25,
           "weekend_multiplier": 1.45,
           "festival_multiplier": 2.2,
-          "festival_days": [20, 45, 70, 80]
+          "festival_days": [20, 45, 80]
         },
         "reward_weights": {
           "holding_cost_per_unit_day": 0.07,
-          "waste_multiplier": 1.0,
+          "waste_multiplier": 0.9,
           "stockout_multiplier": 1.2
         }
       },
       "grader": "medium_grader",
       "thresholds": {
-        "min_service_level": 0.80,
+        "min_service_level": 0.60,
         "max_waste_rate": 0.20,
         "min_cumulative_reward": 1000.0
       }
@@ -393,22 +393,22 @@
           }
         ],
         "demand": {
-          "noise": 0.65,
+          "noise": 0.35,
           "weekend_multiplier": 1.75,
-          "festival_multiplier": 3.0,
-          "festival_days": [30, 60, 80, 100, 120]
+          "festival_multiplier": 2.5,
+          "festival_days": [30, 60, 90, 120]
         },
         "reward_weights": {
           "holding_cost_per_unit_day": 0.1,
-          "waste_multiplier": 1.2,
+          "waste_multiplier": 1.0,
           "stockout_multiplier": 1.5
         }
       },
       "grader": "hard_grader",
       "thresholds": {
         "min_service_level": 0.75,
-        "max_waste_rate": 0.25,
-        "min_cumulative_reward": 2000.0
+        "max_waste_rate": 0.15,
+        "min_cumulative_reward": 1600.0
       }
     }
   }

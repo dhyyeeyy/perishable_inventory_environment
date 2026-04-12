@@ -21,9 +21,9 @@ tasks:
     description: Low demand noise, low penalties, short horizon
     config:
       difficulty: easy
-      demand_noise: 0.15
-      episode_length: 50
-      waste_multiplier: 0.75
+      demand_noise: 0.25
+      episode_length: 40
+      waste_multiplier: 0.8
       stockout_multiplier: 1.0
     grader:
       module: Perishable_inventory.graders.easy_grader:grade
@@ -33,8 +33,8 @@ tasks:
     config:
       difficulty: medium
       demand_noise: 0.25
-      episode_length: 80
-      waste_multiplier: 1.0
+      episode_length: 60
+      waste_multiplier: 0.9
       stockout_multiplier: 1.2
     grader:
       module: Perishable_inventory.graders.medium_grader:grade
@@ -43,9 +43,9 @@ tasks:
     description: High uncertainty, long horizon, tighter penalties
     config:
       difficulty: hard
-      demand_noise: 0.65
-      episode_length: 120
-      waste_multiplier: 1.2
-      stockout_multiplier: 1.5
+      demand_noise: 0.35
+      episode_length: 80
+      waste_multiplier: 1.0
+      stockout_multiplier: 1.4
     grader:
       module: Perishable_inventory.graders.hard_grader:grade
