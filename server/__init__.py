@@ -9,4 +9,4 @@
 from .app import app
 from .test_env_environment import PerishableInventoryEnvironment
 
-__all__ = ["PerishableInventoryEnvironment", "app"]
+__all__ = ["PerishableInventoryEnvironment"]
