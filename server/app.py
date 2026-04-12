@@ -35,7 +35,13 @@ from server.test_env_environment import PerishableInventoryEnvironment
 
 # ── Singleton environment instance ───────────────────────────────────────────
 # Created once at import time — persists across all requests
-_env = PerishableInventoryEnvironment(task_name="easy_task", seed=None)
+_env = None
+
+def get_env():
+    global _env
+    if _env is None:
+        _env = PerishableInventoryEnvironment(task_name="easy_task", seed=None)
+    return _env
 
 # ── FastAPI app ───────────────────────────────────────────────────────────────
 app = FastAPI(
@@ -78,10 +84,10 @@ def health():
     """Liveness check — always returns 200 if server is up."""
     return HealthResponse(
         status="healthy",
-        task_name=_env.task_name,
-        current_day=_env._current_day,
-        episode_days=_env.episode_days,
-        done=_env._done,
+        task_name=get_env().task_name,
+        current_day=get_env()._current_day,
+        episode_days=get_env().episode_days,
+        done=get_env()._done,
     )
 
 
@@ -95,7 +101,7 @@ def reset(request: ResetRequest = ResetRequest()):
         seed: integer for reproducibility
     """
     try:
-        obs: PerishableObservation = _env.reset(
+        obs: PerishableObservation = get_env().reset(
             task_name=request.task_name,
             seed=request.seed,
         )
@@ -113,7 +119,7 @@ def step(request: StepRequest):
         action: { "order_quantities": { "product_name": quantity, ... } }
     """
     try:
-        obs: PerishableObservation = _env.step(request.action)
+        obs: PerishableObservation = get_env().step(request.action)
         return {"observation": obs.model_dump()}
     except RuntimeError as e:
         raise HTTPException(status_code=400, detail=str(e))
@@ -128,7 +134,7 @@ def state():
     Includes inventory, pending deliveries, cumulative metrics, performance.
     """
     try:
-        return _env.state
+        return get_env().state
     except Exception as e:
         raise HTTPException(status_code=500, detail=str(e))
 
