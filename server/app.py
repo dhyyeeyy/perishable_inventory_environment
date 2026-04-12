@@ -141,6 +141,17 @@ def schema():
         "observation": PerishableObservation.model_json_schema(),
     }
 
+@app.get("/web")
+async def web_ui():
+    return {"status": "ok", "message": "Perishable Inventory Environment", "docs": "/docs"}
+
+@app.get("/")
+async def root():
+    return {
+        "status": "ok",
+        "environment": "Perishable Inventory Management",
+        "endpoints": ["/reset", "/step", "/state", "/health", "/docs"]
+    }
 
 # ── Entry point ───────────────────────────────────────────────────────────────
 

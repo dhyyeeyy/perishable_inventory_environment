@@ -1,8 +1,8 @@
 ---
 title: Perishable Inventory Management Environment
-emoji: 1
+emoji: 🥦
 colorFrom: green
-colorTo: orange
+colorTo: blue
 sdk: docker
 pinned: false
 app_port: 8000
