@@ -1,0 +1,12 @@
+cd perishable_inventory_environment
+
+echo ".venv/
+__pycache__/
+*.pyc
+*.pyo
+.env
+outputs/
+*.egg-info/
+dist/
+.DS_Store
+" > .gitignore
